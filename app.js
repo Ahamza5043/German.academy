@@ -84,6 +84,16 @@ function renderGrammar(){
 let l=lesson();$('grammarChip').textContent=l.level+' · Lesson '+(state.day+1);$('grammarTitle').textContent=l.title;$('grammarOverview').textContent=l.overview;$('grammarWhy').textContent=l.why;
 $('grammarExamples').innerHTML=l.examples.map((s,i)=>'<div class="example"><div class="german">'+esc(s[0])+'</div><div class="muted">'+esc(s[1])+'</div><button class="secondary" data-gramvoice="'+i+'">🔊 German</button></div>').join('');
 document.querySelectorAll('[data-gramvoice]').forEach(b=>b.onclick=()=>speak(l.examples[+b.dataset.gramvoice][0]));
+$('grammarDrills').innerHTML=l.examples.map((ex,i)=>'<div class="example"><label for="drill'+i+'"><b>Translate:</b> '+esc(ex[1])+'</label><div class="actions"><input id="drill'+i+'" class="response" placeholder="Write in German" aria-label="German translation '+(i+1)+'"><button class="secondary" data-drill="'+i+'">Check</button></div><p id="drillFeedback'+i+'" class="muted small"></p></div>').join('');
+document.querySelectorAll('[data-drill]').forEach(b=>b.onclick=()=>{
+const i=+b.dataset.drill,ans=l.examples[i][0],typed=$('drill'+i).value.trim();
+if(!typed){$('drillFeedback'+i).textContent='Pehle apna answer likho.';return;}
+const n=v=>v.toLocaleLowerCase('de').replace(/[.!?,]/g,'').trim().replace(/\s+/g,' ');
+const match=n(typed)===n(ans);
+$('drillFeedback'+i).textContent=match?'✅ Correct!':'Suggested answer: '+ans+' — Dekho article, verb order aur case kahan change hua. Other correct translations may exist.';
+const k='drill:'+state.day+':'+i;state.quizzes[k]=match;save();const hits=l.examples.filter((e,j)=>state.quizzes['drill:'+state.day+':'+j]===true).length;$('grammarDrillSummary').textContent=hits+' / '+l.examples.length+' example drills correct.';
+});
+$('grammarDrillSummary').textContent=l.examples.filter((e,j)=>state.quizzes['drill:'+state.day+':'+j]===true).length+' / '+l.examples.length+' example drills correct.';
 $('grammarDone').textContent=flags().grammar?'✓ Grammar completed':'✓ Mark grammar complete';
 }
 $('grammarDone').onclick=()=>{setFlag('grammar');renderGrammar();};
