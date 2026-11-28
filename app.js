@@ -100,14 +100,14 @@ $('grammarDone').onclick=()=>{setFlag('grammar');renderGrammar();};
 let cardIndex=0;
 function renderCard(){
 const w=pack()[cardIndex],word=w[0],answer=$('cardAnswer');$('cardCounter').textContent='Lesson '+(state.day+1)+' · Card '+(cardIndex+1)+' / 30';$('wordFront').textContent=word;$('wordType').textContent=wordType(word);
-$('wordMeaning').textContent=w[1];$('wordNote').textContent='💡 '+note(word);$('wordExample').textContent='Try: say a German sentence with this word. Then listen to the word.';
+$('wordMeaning').textContent=w[1];const extra=state.day===0?window.ACADEMY_ENRICH?.items?.[cardIndex]:null;$('wordNote').textContent=extra?'💡 '+extra.note+(extra.form?' | Form / plural: '+extra.form:'')+(extra.synonym?' | Related word: '+extra.synonym:''):'💡 '+note(word);$('wordExample').textContent=extra?extra.example+' — '+extra.translation:'Try: say a German sentence with this word. Then listen to the word.';
 answer.hidden=true;$('wordProgress').textContent=pack().filter((x,i)=>known(i)).length+' / 30 words reviewed in this lesson';
 $('wordList').innerHTML=pack().map((v,i)=>({v,i})).filter(({v})=>v.join(' ').toLowerCase().includes($('searchWords').value.toLowerCase())).map(({v,i})=>'<div class="wordrow"><span>'+(known(i)?'✅ ':'')+'<b>'+esc(v[0])+'</b> · '+esc(v[1])+'</span><button class="ghost" data-word="'+i+'">Study</button></div>').join('');
 document.querySelectorAll('[data-word]').forEach(b=>b.onclick=()=>{cardIndex=+b.dataset.word;renderCard();window.scrollTo({top:0,behavior:'instant'});});
 }
 $('searchWords').oninput=()=>renderCard();
 $('playWord').onclick=()=>speak(pack()[cardIndex][0]);
-$('playExample').onclick=()=>speak(pack()[cardIndex][0]);
+$('playExample').onclick=()=>{const e=state.day===0?window.ACADEMY_ENRICH?.items?.[cardIndex]:null;speak(e?.example||pack()[cardIndex][0]);};
 $('playEnglish').onclick=()=>speak(pack()[cardIndex][1],'en-US');
 $('flipCard').onclick=()=>{$('cardAnswer').hidden=!$('cardAnswer').hidden;};
 $('nextCard').onclick=()=>{cardIndex=(cardIndex+1)%30;renderCard();};
